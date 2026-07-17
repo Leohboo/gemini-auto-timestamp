@@ -1,14 +1,11 @@
 document.addEventListener('keydown', function(e) {
-    // Only fire if ENTER is pressed, and SHIFT is NOT held down
     if (e.key === 'Enter' && !e.shiftKey) {
         const activeElem = document.activeElement;
         
         if (activeElem && (activeElem.tagName === 'TEXTAREA' || activeElem.tagName === 'INPUT' || activeElem.isContentEditable)) {
-            // Freeze Gemini's instant text submission so we can format it
             e.preventDefault();
             e.stopPropagation();
             
-            // Format current date: YYYY-MM-DD HH:MM
             const now = new Date();
             const year = now.getFullYear();
             const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -16,24 +13,21 @@ document.addEventListener('keydown', function(e) {
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             
-            const timeString = `${year}-${month}-${day} ${hours}:${minutes}`;
+            const timeString = `[SYSTEM INSTRUCTION: The current date and time is ${year}-${month}-${day} ${hours}:${minutes}. You MUST use this exact time for context.]`;
             
             if (activeElem.isContentEditable) {
-                // Force a structural paragraph break (New Line)
-                document.execCommand('insertParagraph', false);
-                // Inject the timestamp on that brand new line
-                document.execCommand('insertText', false, timeString);
+                // Directly append a new paragraph block to the end of the element
+                const p = document.createElement('p');
+                p.textContent = timeString;
+                activeElem.appendChild(p);
             } else {
-                // Fallback for standard text inputs
-                const start = activeElem.selectionStart;
-                const end = activeElem.selectionEnd;
-                const text = activeElem.value;
-                activeElem.value = text.substring(0, start) + `\n${timeString}` + text.substring(end);
+                activeElem.value = activeElem.value + `\n${timeString}`;
             }
+
+            // Force Gemini to recognize the text update
+            activeElem.dispatchEvent(new Event('input', { bubbles: true }));
             
-            // Wait 50 milliseconds for the layout engine to settle, then click Send
             setTimeout(() => {
-                // Target the exact send button container layout Gemini uses
                 const sendButton = document.querySelector('button[aria-label*="Send message"], mat-button, button[disabled="false"]');
                 if (sendButton) {
                     sendButton.click();
@@ -44,4 +38,4 @@ document.addEventListener('keydown', function(e) {
             }, 50);
         }
     }
-}, true); // Intercept the keypress event before the page acts on it
+}, true);
