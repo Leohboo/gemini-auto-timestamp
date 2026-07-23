@@ -13,7 +13,7 @@ document.addEventListener('keydown', function(e) {
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             
-            const timeString = `[SYSTEM INSTRUCTION: The current date and time is ${year}-${month}-${day} ${hours}:${minutes}. You MUST use this exact time for context.]`;
+            const timeString = `[Current Time Anchor: ${year}-${month}-${day} ${hours}:${minutes}]`;
             
             if (activeElem.isContentEditable) {
                 // Directly append a new paragraph block to the end of the element
